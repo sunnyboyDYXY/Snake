@@ -1,6 +1,6 @@
 #pragma once
 
-#include <error.h>
+#include "error.h"
 #include <string>
 #include <vector>
 
@@ -72,7 +72,6 @@ private:
   error::ErrorListener &Listener;
 
 public:
-  // TODO 错误处理
   GameMap(const std::string &FileName, error::ErrorListener &Listener);
 };
 

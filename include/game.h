@@ -12,9 +12,10 @@ class Game {
 public:
   void advance(map::Direction Direction);
   int getScore() { return Score; }
-  Game(const std::string &FileName);
+  Game(const std::string &FileName, error::ErrorListener &Listener);
 
 private:
+  error::ErrorListener &Listener;
   snake::map::GameMap Map;
   int Score;
 

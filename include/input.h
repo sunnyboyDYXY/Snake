@@ -51,7 +51,7 @@ public:
       _getch();
       return -2;
     } // 吃掉扩展键第二字节
-    return c;
+    return C;
 #else
     pollfd P{STDIN_FILENO, POLLIN, 0};
     if (poll(&P, 1, 0) <= 0 || !(P.revents & POLLIN))
