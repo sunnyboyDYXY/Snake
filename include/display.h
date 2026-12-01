@@ -3,6 +3,13 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <sys/ioctl.h>
+#include <unistd.h>
+#endif
+
 namespace snake {
 
 // Forward reference
@@ -23,8 +30,11 @@ public:
 
   std::string toString(char Interval = '\n') {
     std::string Temp;
-    for (const auto &I : Content) {
-      Temp += I;
+    for (auto It = Content.begin(); It != Content.end(); ++It) {
+      Temp += *It;
+      Temp += "\x1b[K"; // 清到行尾
+      if (It != Content.end() - 1)
+        Temp += Interval; // 最后一行不加换行符（防闪烁）
     }
     return Temp; // NRVO 优化
   }
@@ -37,7 +47,39 @@ public:
 };
 
 std::string toString(map::GameMap &Map);
-void print(const std::string &Str);
+
+class Screen {
+public:
+  Screen() {
+#ifdef _WIN32
+    HANDLE H = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD M;
+    GetConsoleMode(H, &M);
+    SetConsoleMode(H, M | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+#endif
+    std::fputs("\x1b[?25l", stdout); // 隐藏光标
+    std::fflush(stdout);
+  }
+
+  ~Screen() {
+    std::fputs("\x1b[0m\x1b[?25h", stdout); // 重置颜色 + 显示光标
+    std::fflush(stdout);
+  }
+
+  Screen(const Screen &) = delete;
+  Screen &operator=(const Screen &) = delete;
+
+  void display(const std::string &Frame) {
+    std::string Buf;
+    Buf.reserve(1024);
+    Buf += "\x1b[H";
+    Buf += Frame;
+    Buf += "\x1b[J";
+
+    std::fwrite(Buf.data(), 1, Buf.size(), stdout);
+    std::fflush(stdout);
+  }
+};
 
 } // namespace display
 

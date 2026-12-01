@@ -28,10 +28,6 @@ std::string toString(map::GameMap &Map) {
   return Str.toString();
 }
 
-void print(const std::string &Str) {
-  // TODO
-}
-
 } // namespace display
 
 } // namespace snake
