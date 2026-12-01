@@ -8,13 +8,6 @@ namespace snake {
 
 namespace map {
 
-/* 任务书规定的地图尺寸范围 */
-const int MapMinWidth = 7;
-const int MapMaxWidth = 40;
-const int MapMinHeight = 5;
-const int MapMaxHeight = 25;
-const int MapMaxCells = (MapMaxWidth * MapMaxHeight);
-
 struct Point {
   int X;
   int Y;
@@ -23,7 +16,9 @@ struct Point {
 
   Point operator+=(const Point &Other) { return {X += Other.X, Y += Other.Y}; }
 
-  bool operator==(const Point &Other) { return (X == Other.X && Y == Other.Y); }
+  bool operator==(const Point &Other) const {
+    return (X == Other.X && Y == Other.Y);
+  }
 };
 
 enum Direction {
@@ -73,6 +68,42 @@ private:
 
 public:
   GameMap(const std::string &FileName, error::ErrorListener &Listener);
+
+  bool isWall(const Point &P) const {
+    for (const auto &B : Blocks) {
+      if (B == P) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool isSnake(const Point &P) const {
+    for (const auto &B : Snake.Pos) {
+      if (B.Pnt == P) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool isFood(const Point &P) const { return Food == P; }
+
+  bool isEmpty(const Point &P) const {
+    return !isWall(P) && !isSnake(P) && !isFood(P);
+  }
+
+  bool placeFood() {
+    for (int X = 0; X < Width; ++X) {
+      for (int Y = 0; Y < Height; ++Y) {
+        if (isEmpty({X, Y})) {
+          Food = {X, Y};
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 };
 
 } // namespace map

@@ -4,6 +4,18 @@
 
 using namespace snake;
 
+bool mainLoop(const std::string &FilePath) {
+  display::Screen Screen{};
+  error::ErrorListener Listener{};
+  game::Game Game(FilePath, Listener);
+  input::KeyInput Input{};
+
+  while (true) {
+  }
+
+  return true;
+}
+
 int main(int argc, char **argv) {
   std::string FilePath;
   if (argc > 1) {
@@ -12,8 +24,6 @@ int main(int argc, char **argv) {
     FilePath = "training.snake";
   }
 
-  display::Screen Screen{};
-  error::ErrorListener Listener{};
-  game::Game Game(FilePath, Listener);
-  input::KeyInput Input{};
+  while (mainLoop(FilePath))
+    ;
 }

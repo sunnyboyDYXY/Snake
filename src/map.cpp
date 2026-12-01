@@ -10,6 +10,26 @@
 namespace snake {
 namespace map {
 
+void Snake::addLength() { Pos.push_back(LastPos); }
+
+void Position::advance() {
+  constexpr Point Directions[] = {{0, 1}, {-1, 1}, {0, -1}, {1, 0}};
+  Pnt += Directions[Direction];
+}
+
+void Snake::advance() {
+  LastPos = Pos.back();
+
+  for (auto &I : Pos) {
+    I.advance();
+  }
+
+  const int N = Pos.size();
+  for (int I = N; I; --I) {
+    Pos[I].Direction = Pos[I - 1].Direction;
+  }
+}
+
 // ==========================================
 // GameMap构造函数：读取地图文件并完成合法性检查
 // ==========================================
@@ -131,7 +151,6 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
 
   if (!(SnakeStream >> InitialLength >> DirectionText) ||
       (SnakeStream >> Extra) || DirectionText.size() != 1) {
-
     Error("蛇的初始信息格式错误");
     return;
   }
@@ -146,23 +165,18 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
 
   // 将文件中的方向字符转换成枚举类型
   switch (DirectionChar) {
-
   case 'W':
     InitialDirection = Direction::UP;
     break;
-
   case 'A':
     InitialDirection = Direction::LEFT;
     break;
-
   case 'S':
     InitialDirection = Direction::DOWN;
     break;
-
   case 'D':
     InitialDirection = Direction::RIGHT;
     break;
-
   default:
     Error("蛇的初始方向不合法");
     return;
@@ -180,7 +194,6 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
 
   if (!ReadNumbers(Line, Numbers) ||
       Numbers.size() != static_cast<std::size_t>(InitialLength * 2)) {
-
     Error("蛇身坐标数量与蛇长不一致");
     return;
   }
@@ -213,8 +226,7 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
 
     for (int J = I + 1; J < InitialLength; J++) {
 
-      if (Snake.Pos[I].Pnt.X == Snake.Pos[J].Pnt.X &&
-          Snake.Pos[I].Pnt.Y == Snake.Pos[J].Pnt.Y) {
+      if (Snake.Pos[I].Pnt == Snake.Pos[J].Pnt) {
 
         Error("蛇身存在重叠");
         return;
@@ -244,18 +256,14 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
 
   if (HeadDX == 1)
     ExpectedDirection = 'D';
-
   else if (HeadDX == -1)
     ExpectedDirection = 'A';
-
   else if (HeadDY == 1)
     ExpectedDirection = 'S';
-
   else
     ExpectedDirection = 'W';
 
   if (DirectionChar != ExpectedDirection) {
-
     Error("初始方向与蛇身方向不一致");
     return;
   }
@@ -271,13 +279,10 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
 
     if (DX == 1)
       Snake.Pos[I].Direction = Direction::RIGHT;
-
     else if (DX == -1)
       Snake.Pos[I].Direction = Direction::LEFT;
-
     else if (DY == 1)
       Snake.Pos[I].Direction = Direction::DOWN;
-
     else
       Snake.Pos[I].Direction = Direction::UP;
   }
@@ -293,7 +298,6 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
   Numbers.clear();
 
   if (!ReadNumbers(Line, Numbers) || Numbers.size() != 2) {
-
     Error("食物坐标格式错误");
     return;
   }
@@ -302,7 +306,6 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
 
   // 检查食物坐标
   if (Food.X < 0 || Food.X >= Width || Food.Y < 0 || Food.Y >= Height) {
-
     Error("食物坐标超出地图范围");
     return;
   }
@@ -315,7 +318,6 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
   Blocks.clear();
 
   for (int Y = 0; Y < Height; Y++) {
-
     if (!ReadLine("地图地形数据"))
       return;
 
@@ -323,12 +325,9 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
     int X = 0; // 当前地图的横坐标
 
     while (I < static_cast<int>(Line.size())) {
-
       // 读取地形类型
       char Type = Line[I];
-
       if (Type != 'E' && Type != 'W') {
-
         Error("地图出现未知地形字符");
         return;
       }
@@ -338,22 +337,17 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
       // 判断后面是否有数字
       if (I >= static_cast<int>(Line.size()) ||
           !std::isdigit(static_cast<unsigned char>(Line[I]))) {
-
         Error("地图缺少地形数量");
         return;
       }
 
       // 读取数字
       int Count = 0;
-
       while (I < static_cast<int>(Line.size()) &&
              std::isdigit(static_cast<unsigned char>(Line[I]))) {
-
         int Digit = Line[I] - '0';
-
         // 防止数字过大
         if (Digit > Width || Count > (Width - Digit) / 10) {
-
           Error("地图数量过大");
           return;
         }
@@ -363,14 +357,12 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
       }
 
       if (Count == 0) {
-
         Error("地图数量不能为0");
         return;
       }
 
       // 检查解码长度是否超过地图宽度
       if (Count > Width - X) {
-
         Error("地图解码长度超过地图宽度");
         return;
       }
@@ -379,9 +371,7 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
       if (Type == 'W') {
 
         for (int K = 0; K < Count; K++) {
-
           Point P = {X + K, Y};
-
           Blocks.push_back(P);
         }
       }
@@ -392,7 +382,6 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
 
     // 检查当前行解码后的长度
     if (X != Width) {
-
       Error("地图解码长度与宽度不一致");
       return;
     }
@@ -402,50 +391,29 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
   // 第七步：检查蛇和食物是否与墙壁重叠
   // ==========================================
 
-  // 判断一个坐标是否为墙
-  auto IsWall = [&](const Point &P) -> bool {
-    for (const auto &Block : Blocks) {
-
-      if (Block.X == P.X && Block.Y == P.Y) {
-        return true;
-      }
-    }
-
-    return false;
-  };
-
   // 检查蛇身是否位于墙壁上
   for (const auto &P : Snake.Pos) {
-
-    if (IsWall(P.Pnt)) {
-
+    if (isWall(P.Pnt)) {
       Error("蛇身位于墙壁上");
       return;
     }
   }
 
   // 检查食物是否位于墙壁上
-  if (IsWall(Food)) {
-
+  if (isWall(Food)) {
     Error("食物位于墙壁上");
     return;
   }
 
   // 检查食物是否与蛇身重叠
-  for (const auto &P : Snake.Pos) {
-
-    if (P.Pnt.X == Food.X && P.Pnt.Y == Food.Y) {
-
-      Error("食物与蛇身重叠");
-      return;
-    }
+  if (isSnake(Food)) {
+    Error("食物与蛇身重叠");
+    return;
   }
 
   // 检查可用空地数量
   int EmptyCount = Width * Height - static_cast<int>(Blocks.size());
-
   if (InitialLength > EmptyCount - 1) {
-
     Error("蛇身长度超过可用空地范围");
     return;
   }
@@ -455,16 +423,13 @@ GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
   // ==========================================
 
   while (std::getline(File, Line)) {
-
     if (Line.find_first_not_of(" \t\r\n") != std::string::npos) {
-
       Error("地图数据结束后存在多余内容");
       return;
     }
   }
 
   if (File.bad()) {
-
     Error("读取地图文件时发生错误");
     return;
   }
