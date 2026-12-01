@@ -5,12 +5,31 @@ namespace snake {
 
 namespace display {
 
-void to_string(map::GameMap &map) {
-    // TODO
+char &MapString::operator[](map::Point Pos) {
+  return this->operator[](Pos.x)[Pos.y];
 }
 
-void print(const std::string &str) {
-    // TODO
+const char &MapString::operator[](map::Point Pos) const {
+  return this->operator[](Pos.x)[Pos.y];
+}
+
+std::string toString(map::GameMap &Map) {
+  MapString Str(Map.width, Map.height);
+
+  for (auto &I : Map.blocks) {
+    Str[I] = '#';
+  }
+
+  for (auto &I : Map.snake.pos) {
+    Str[I.point] = 'o';
+  }
+
+  Str[Map.snake.pos.begin()->point] = 'H';
+  return Str.toString();
+}
+
+void print(const std::string &Str) {
+  // TODO
 }
 
 } // namespace display
