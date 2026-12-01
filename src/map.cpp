@@ -5,39 +5,33 @@
 namespace snake {
 namespace map {
 
-void Snake::addLength() {
-    pos.push_back(last_pos);
-}
+void Snake::addLength() { Pos.push_back(LastPos); }
 
 void Position::advance() {
-    constexpr Point directions[] = {
-        {0, 1},
-        {-1, 1},
-        {0, -1},
-        {1, 0}
-    };
+  constexpr Point Directions[] = {{0, 1}, {-1, 1}, {0, -1}, {1, 0}};
 
-    point += directions[direction];
+  Pnt += Directions[Direction];
 }
 
 void Snake::advance() {
-    for (auto &i: pos) {
-        i.advance();
-    }
+  for (auto &I : Pos) {
+    I.advance();
+  }
 
-    const int n = pos.size();
-    for (int i = n; i; --i) {
-        pos[i].direction = pos[i - 1].direction;
-    }
+  const int N = Pos.size();
+  for (int I = N; I; --I) {
+    Pos[I].Direction = Pos[I - 1].Direction;
+  }
 }
 
-GameMap::GameMap(const std::string &file_name) {
-    std::ifstream file{file_name};
+GameMap::GameMap(const std::string &FileName, error::ErrorListener &Listener)
+    : Listener(Listener) {
+  std::ifstream File{FileName};
 
-    if (!file) {
-        // TODO 无法打开文件
-        return;
-    }
+  if (!File) {
+    // TODO 无法打开文件
+    return;
+  }
 }
 
 } // namespace map

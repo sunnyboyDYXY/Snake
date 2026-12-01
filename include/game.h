@@ -6,29 +6,25 @@ namespace snake {
 
 namespace game {
 
-enum Status {
-    Valid,
-    Invalid,
-    Success
-};
+enum Status { Valid, Invalid, Success };
 
 class Game {
 public:
-    void advance(map::Direction direction);
-    int getScore() { return score;  }
-    Game(const std::string &file_name);
+  void advance(map::Direction Direction);
+  int getScore() { return Score; }
+  Game(const std::string &FileName);
 
 private:
-    snake::map::GameMap map;
-    int score;
+  snake::map::GameMap Map;
+  int Score;
 
-    void updateScore();
+  void updateScore();
 
-    Status check();
-    bool checkWall();
-    bool checkSelf();
-    bool checkFood();
-    bool checkSuccess();
+  Status check();
+  bool checkWall();
+  bool checkSelf();
+  bool checkFood();
+  bool checkSuccess();
 };
 
 } // namespace game

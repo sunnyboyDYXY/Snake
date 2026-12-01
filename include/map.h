@@ -1,58 +1,52 @@
 #pragma once
 
-#include <vector>
+#include <error.h>
 #include <string>
+#include <vector>
 
 namespace snake {
 
 namespace map {
 
 /* 任务书规定的地图尺寸范围 */
-const int MAP_MIN_WIDTH  = 7;
-const int MAP_MAX_WIDTH  = 40;
-const int MAP_MIN_HEIGHT = 5;
-const int MAP_MAX_HEIGHT = 25;
-const int MAP_MAX_CELLS  = (MAP_MAX_WIDTH * MAP_MAX_HEIGHT);
+const int MapMinWidth = 7;
+const int MapMaxWidth = 40;
+const int MapMinHeight = 5;
+const int MapMaxHeight = 25;
+const int MapMaxCells = (MapMaxWidth * MapMaxHeight);
 
 struct Point {
-    int x;
-    int y;
+  int X;
+  int Y;
 
-    Point operator+(const Point &other) {
-        return {x + other.x, y + other.y};
-    }
+  Point operator+(const Point &Other) { return {X + Other.X, Y + Other.Y}; }
 
-    Point operator+=(const Point &other) {
-        return {x += other.x, y += other.y};
-    }
+  Point operator+=(const Point &Other) { return {X += Other.X, Y += Other.Y}; }
 
-    bool operator==(const Point &other) {
-        return (x == other.x && y == other.y);
-    }
+  bool operator==(const Point &Other) { return (X == Other.X && Y == Other.Y); }
 };
 
 enum Direction {
-    UP = 0,
-    LEFT,
-    DOWN,
-    RIGHT,
+  UP = 0,
+  LEFT,
+  DOWN,
+  RIGHT,
 };
 
 struct Position {
-    Point point;
-    Direction direction;
+  Point Pnt;
+  Direction Direction;
 
-    void advance();
+  void advance();
 };
 
 struct Snake {
-    std::vector<Position> pos;
-    Position last_pos;
+  std::vector<Position> Pos;
+  Position LastPos;
 
-    void advance();
-    void addLength();
+  void advance();
+  void addLength();
 };
-
 
 /*
  * 地图数据。
@@ -60,22 +54,26 @@ struct Snake {
  * terrain[y * width + x]
  * snake[0] 是蛇头，后面依次是身体和蛇尾。
  */
-struct GameMap{
-    int width;
-    int height;
-    int goal_food;
-    int interval_ms;
+struct GameMap {
+  int Width;
+  int Height;
+  int GoalFood;
+  int IntervalMs;
 
-    int initial_length;
-    Direction initial_direction;
+  int InitialLength;
+  Direction InitialDirection;
 
-    Snake snake;
-    Point food;
+  Snake Snake;
+  Point Food;
 
-    std::vector<Point> blocks; // 墙
+  std::vector<Point> Blocks; // 墙
 
-    // TODO 错误处理
-    GameMap(const std::string &file_name);
+private:
+  error::ErrorListener &Listener;
+
+public:
+  // TODO 错误处理
+  GameMap(const std::string &FileName, error::ErrorListener &Listener);
 };
 
 } // namespace map
