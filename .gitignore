@@ -1,3 +1,31 @@
-build/
-.cache/
 maps/
+
+# CMake files
+.cmake/
+.cache/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+build/
+Makefile
+compile_commands.json
+
+# Build artifacts
+out/
+*.slo
+*.lo
+*.o
+*.obj
+gen/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+TODO.md
+
