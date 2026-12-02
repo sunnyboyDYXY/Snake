@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -25,21 +26,26 @@ class Game;
 namespace display {
 
 class MapString {
+  // Content[Y] 是一行，长度为 Width。
   std::vector<std::string> Content;
 
 public:
   MapString(int Width, int Height) {
-    Content.resize(Width, std::string(Height, '.'));
+    if (Width > 0 && Height > 0) {
+      Content.assign(static_cast<std::size_t>(Height),
+                     std::string(static_cast<std::size_t>(Width), '.'));
+    }
   }
 
   std::string toString(char Interval = '\n',
                        const std::string &EndingString = "") {
     std::string Temp;
-    for (auto It = Content.begin(); It != Content.end(); ++It) {
-      Temp += *It;
+    for (std::size_t I = 0; I < Content.size(); ++I) {
+      Temp += Content[I];
       Temp += "\x1b[K"; // 清到行尾
-      if (It != Content.end() - 1 || !EndingString.empty())
+      if (I + 1 < Content.size() || !EndingString.empty()) {
         Temp += Interval; // 最后一行不加换行符（防闪烁）
+      }
     }
     if (!EndingString.empty()) {
       Temp += EndingString;
@@ -47,8 +53,10 @@ public:
     return Temp; // NRVO 优化
   }
 
-  std::string &operator[](size_t Index) { return Content[Index]; }
-  const std::string &operator[](size_t Index) const { return Content[Index]; }
+  std::string &operator[](std::size_t Index) { return Content[Index]; }
+  const std::string &operator[](std::size_t Index) const {
+    return Content[Index];
+  }
 
   char &operator[](map::Point Pos);
   const char &operator[](map::Point Pos) const;
@@ -61,16 +69,17 @@ public:
   Screen() {
 #ifdef _WIN32
     HANDLE H = GetStdHandle(STD_OUTPUT_HANDLE);
-    DWORD M;
-    GetConsoleMode(H, &M);
-    SetConsoleMode(H, M | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+    DWORD M = 0;
+    if (H != INVALID_HANDLE_VALUE && GetConsoleMode(H, &M)) {
+      SetConsoleMode(H, M | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+    }
 #endif
     std::fputs("\x1b[?25l", stdout); // 隐藏光标
     std::fflush(stdout);
   }
 
   ~Screen() {
-    std::fputs("\x1b[0m\x1b[?25h", stdout); // 重置颜色 + 显示光标
+    std::fputs("\x1b[0m\x1b[?25h\n", stdout); // 重置颜色 + 显示光标
     std::fflush(stdout);
   }
 

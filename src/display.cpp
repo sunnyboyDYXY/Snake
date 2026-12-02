@@ -7,30 +7,42 @@ namespace snake {
 namespace display {
 
 char &MapString::operator[](map::Point Pos) {
-  return this->operator[](Pos.X)[Pos.Y];
+  return this->operator[](static_cast<std::size_t>(Pos.Y))[Pos.X];
 }
 
 const char &MapString::operator[](map::Point Pos) const {
-  return this->operator[](Pos.X)[Pos.Y];
+  return this->operator[](static_cast<std::size_t>(Pos.Y))[Pos.X];
 }
 
 std::string toString(game::Game &Game) {
   auto &Map = Game.getMap();
   MapString Str(Map.Width, Map.Height);
 
-  for (auto &I : Map.Blocks) {
-    Str[I] = '#';
+  for (const auto &I : Map.Blocks) {
+    if (Map.isInside(I)) {
+      Str[I] = '#';
+    }
   }
 
-  for (auto &I : Map.Snake.Pos) {
-    Str[I.Pnt] = 'o';
+  if (Map.HasFood && Map.isInside(Map.Food)) {
+    Str[Map.Food] = '*';
   }
 
-  Str[Map.Snake.Pos.begin()->Pnt] = 'H';
+  for (const auto &I : Map.Snake.Pos) {
+    if (Map.isInside(I.Pnt)) {
+      Str[I.Pnt] = 'o';
+    }
+  }
+
+  if (!Map.Snake.Pos.empty() && Map.isInside(Map.Snake.Pos.front().Pnt)) {
+    Str[Map.Snake.Pos.front().Pnt] = 'H';
+  }
 
   std::stringstream ScoreString;
   ScoreString << "score: " << Game.getScore()
-              << "\ttarget score: " << Map.GoalFood;
+              << "\ttarget score: " << Map.GoalFood * 10
+              << "\tlength: " << Map.Snake.Pos.size()
+              << "\tinterval: " << Map.IntervalMs << "ms";
 
   return Str.toString('\n', ScoreString.str());
 }

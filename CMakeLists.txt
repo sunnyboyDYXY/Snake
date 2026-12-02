@@ -13,5 +13,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Include paths
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
+# 把地图复制到构建目录，方便从 build/ 直接运行。
+file(COPY ${PROJECT_SOURCE_DIR}/maps DESTINATION ${CMAKE_BINARY_DIR})
+
 add_subdirectory(src)
+
+enable_testing()
 add_subdirectory(tests)

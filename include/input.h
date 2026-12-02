@@ -38,6 +38,9 @@ public:
     if (OK)
       tcsetattr(STDIN_FILENO, TCSANOW, &Saved); // 恢复终端
   }
+#else
+  // 删除的拷贝构造会抑制隐式默认构造，Windows 分支必须显式声明。
+  KeyInput() = default;
 #endif
   KeyInput(const KeyInput &) = delete;
   KeyInput &operator=(const KeyInput &) = delete;
@@ -59,6 +62,21 @@ public:
     unsigned char C;
     if (read(STDIN_FILENO, &C, 1) != 1)
       return -1;
+
+    if (C == 0x1b) {
+      // 吃掉 ESC 开头的光标/功能键序列（如方向键 ESC [ A），
+      // 否则残留的 'A'/'D' 会被当成 WASD 转向。
+      pollfd Sequence{STDIN_FILENO, POLLIN, 0};
+      while (poll(&Sequence, 1, 0) > 0 && (Sequence.revents & POLLIN)) {
+        unsigned char Next = 0;
+        if (read(STDIN_FILENO, &Next, 1) != 1)
+          break;
+        if ((Next >= 'A' && Next <= 'Z') || Next == '~')
+          break;
+      }
+      return -2;
+    }
+
     return C;
 #endif
   }
