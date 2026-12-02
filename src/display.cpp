@@ -1,5 +1,6 @@
 #include "display.h"
-#include "map.h"
+#include "game.h"
+#include <sstream>
 
 namespace snake {
 
@@ -13,7 +14,8 @@ const char &MapString::operator[](map::Point Pos) const {
   return this->operator[](Pos.X)[Pos.Y];
 }
 
-std::string toString(map::GameMap &Map) {
+std::string toString(game::Game &Game) {
+  auto &Map = Game.getMap();
   MapString Str(Map.Width, Map.Height);
 
   for (auto &I : Map.Blocks) {
@@ -25,7 +27,12 @@ std::string toString(map::GameMap &Map) {
   }
 
   Str[Map.Snake.Pos.begin()->Pnt] = 'H';
-  return Str.toString();
+
+  std::stringstream ScoreString;
+  ScoreString << "score: " << Game.getScore()
+              << "\ttarget score: " << Map.GoalFood;
+
+  return Str.toString('\n', ScoreString.str());
 }
 
 } // namespace display

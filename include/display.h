@@ -18,6 +18,10 @@ struct Point;
 struct GameMap;
 } // namespace map
 
+namespace game {
+class Game;
+} // namespace game
+
 namespace display {
 
 class MapString {
@@ -28,13 +32,17 @@ public:
     Content.resize(Width, std::string(Height, '.'));
   }
 
-  std::string toString(char Interval = '\n') {
+  std::string toString(char Interval = '\n',
+                       const std::string &EndingString = "") {
     std::string Temp;
     for (auto It = Content.begin(); It != Content.end(); ++It) {
       Temp += *It;
       Temp += "\x1b[K"; // 清到行尾
-      if (It != Content.end() - 1)
+      if (It != Content.end() - 1 || !EndingString.empty())
         Temp += Interval; // 最后一行不加换行符（防闪烁）
+    }
+    if (!EndingString.empty()) {
+      Temp += EndingString;
     }
     return Temp; // NRVO 优化
   }
@@ -46,7 +54,7 @@ public:
   const char &operator[](map::Point Pos) const;
 };
 
-std::string toString(map::GameMap &Map);
+std::string toString(game::Game &Game);
 
 class Screen {
 public:

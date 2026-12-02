@@ -19,13 +19,15 @@ enum Status { Valid, Invalid, Success };
  */
 class Game {
 public:
-  void advance(map::Direction Direction);
+  Status advance(map::Direction Direction);
   int getScore() { return Score; }
   Game(const std::string &FileName, error::ErrorListener &Listener);
 
+  map::GameMap &getMap() { return Map; }
+
 private:
   error::ErrorListener &Listener;
-  snake::map::GameMap Map;
+  map::GameMap Map;
   int Score;
 
   Status update();

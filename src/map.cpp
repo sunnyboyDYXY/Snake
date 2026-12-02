@@ -1,7 +1,5 @@
 
 #include "map.h"
-#include <cctype>
-#include <cstddef>
 #include <fstream>
 #include <sstream>
 #include <string>

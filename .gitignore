@@ -1,5 +1,3 @@
-maps/
-
 # CMake files
 .cmake/
 .cache/

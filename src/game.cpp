@@ -4,6 +4,11 @@ namespace snake {
 
 namespace game {
 
+Status Game::advance(map::Direction Direction) {
+  Map.Snake.Pos.begin()->Direction = Direction;
+  return update();
+}
+
 Status Game::update() {
   ++Score;
   if (checkWall() || checkSelf()) {
